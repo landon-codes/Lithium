@@ -57,11 +57,6 @@ def _build_unity(compiler: Compiler) -> bool:
     return _run_compilation(arguments)
 
 
-# TODO:
-# If this functions fails while compiling an object file,
-# the function will continue to try and compile the full
-# executable. This will cause errors if the program
-# tries to run the executable after.
 def _build_standard(compiler: Compiler) -> bool:
     new_files = compiler.get_new_files()
     output_directory = pathlib.Path(compiler.get_output_file_name()).parent
@@ -76,13 +71,16 @@ def _build_standard(compiler: Compiler) -> bool:
             compilation_arguments.append("/c")
             object_extension = ".obj"
 
+    object_compilation_succeeded = True
     for file in new_files:
         original_file = pathlib.Path(file)
         file_object = str(output_directory / original_file.stem) + object_extension
 
         compilation_command = compilation_arguments.copy()
         compilation_command.extend([file, "-o", file_object])
-        _run_compilation(compilation_command)
+        if not _run_compilation(compilation_command): object_compilation_succeeded = False
+
+    if not object_compilation_succeeded: return False
 
     object_files = [str(f) for f in output_directory.rglob(f"*{object_extension}") if f.is_file()]
     final_compilation_command = get_build_arguments(compiler, include_output_dir=True)
