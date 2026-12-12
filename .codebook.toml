@@ -1,0 +1,7 @@
+words = [
+  // Compiler name keywords
+  "TCC",
+  "GPP",
+  "CLANGPP",
+  "TCC"
+]
